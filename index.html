@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To Challey</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh;
+    /* Uses your custom wallpaper as the background image with a smooth blend */
+    background: linear-gradient(rgba(18, 0, 36, 0.4), rgba(30, 0, 54, 0.45)), url('kuromiwallpaper.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    font-family: 'Caveat', cursive;
+    overflow-x: hidden; user-select: none;
+    position: relative;
+  }
+
+  /* Keeps the faint repeating Kuromi overlay for extra texture over your wallpaper */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url('https://upload.wikimedia.org/wikipedia/en/8/8e/Kuromi.png');
+    background-size: 140px;
+    background-repeat: repeat;
+    opacity: 0.08;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── macOS dialog ── */
+  .mac-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.35);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from{opacity:0}to{opacity:1} }
+
+  .mac-dialog {
+    width: 320px;
+    background: rgba(236,236,236,0.93);
+    backdrop-filter: blur(30px);
+    border-radius: 14px;
+    box-shadow: 0 22px 60px rgba(0,0,0,0.55), 0 0 0 0.5px rgba(0,0,0,0.18);
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    animation: popIn 0.22s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn { from{transform:scale(0.82);opacity:0}to{transform:scale(1);opacity:1} }
+  .mac-dialog.shake { animation: shake 0.45s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    15%{transform:translateX(-8px)}
+    30%{transform:translateX(8px)}
+    45%{transform:translateX(-6px)}
+    60%{transform:translateX(6px)}
+    75%{transform:translateX(-3px)}
+    90%{transform:translateX(3px)}
+  }
+
+  .mac-titlebar {
+    background: rgba(210,210,210,0.85);
+    height: 28px; display: flex; align-items: center;
+    padding: 0 12px; gap: 7px;
+    border-bottom: 0.5px solid rgba(0,0,0,0.12);
+  }
+  .mac-dot { width:12px;height:12px;border-radius:50%; }
+  .mac-dot.red    { background:#ff5f57;border:0.5px solid #e0443c; }
+  .mac-dot.yellow { background:#febc2e;border:0.5px solid #d4a017; }
+  .mac-dot.green  { background:#28c840;border:0.5px solid #1aab29; }
+
+  .mac-body {
+    padding: 20px 24px 16px;
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+  }
+
+  /* Kuromi icon circle */
+  .mac-icon-wrap {
+    width: 72px; height: 72px; border-radius: 50%;
+    overflow: hidden; margin-bottom: 4px;
+    border: 2.5px solid #a855f7;
+    box-shadow: 0 0 0 4px rgba(168,85,247,0.15);
+    position: relative;
+  }
+  .mac-icon-wrap img { width:100%;height:100%;object-fit:cover; }
+  .mac-badge {
+    position: absolute; bottom: -2px; right: -2px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #ff3b30; border: 2px solid rgba(236,236,236,0.93);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #fff;
+    font-family: -apple-system, sans-serif;
+  }
+
+  .mac-title    { font-size:13px;font-weight:600;color:#1a1a1a;letter-spacing:-0.01em; }
+  .mac-question { font-size:20px;font-weight:700;color:#1a1a1a;font-family:'Caveat',cursive;margin:4px 0 2px; }
+  .mac-sub      { font-size:11px;color:#636366;line-height:1.4;max-width:240px; }
+
+  .mac-buttons  { display:flex;gap:10px;margin-top:14px;width:100%; }
+  .mac-btn {
+    flex:1;height:30px;border-radius:7px;
+    font-size:13px;font-weight:500;cursor:pointer;border:none;
+    font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+    transition:filter 0.1s,transform 0.1s;
+  }
+  .mac-btn:active{transform:scale(0.97);filter:brightness(0.92)}
+  .mac-btn.no  { background:rgba(255,255,255,0.7);border:0.5px solid rgba(0,0,0,0.15);color:#1a1a1a; }
+  .mac-btn.yes { background:linear-gradient(180deg,#a855f7,#7c3aed);color:#fff;box-shadow:0 1px 3px rgba(109,40,217,0.4); }
+
+  .mac-error-bar {
+    display:none; background:#fff0f9;
+    border-top:0.5px solid rgba(0,0,0,0.08);
+    padding:8px 16px; font-size:11px;color:#7a0050;
+    font-family:-apple-system,sans-serif;
+    align-items:center;gap:6px;
+  }
+  .mac-error-bar.show{display:flex}
+  .mac-error-dot{width:6px;height:6px;border-radius:50%;background:#ec4899;flex-shrink:0}
+
+  /* ── Notebook ── */
+  .nb-wrap {
+    position: relative; width: 380px; height: 240px;
+    display: none; z-index: 1;
+    animation: nbIn 0.5s cubic-bezier(0.34,1.4,0.64,1);
+  }
+  @keyframes nbIn {
+    from{transform:scale(0.7) translateY(30px);opacity:0}
+    to{transform:scale(1) translateY(0);opacity:1}
+  }
+
+  .nb-spine {
+    position:absolute;left:0;top:0;width:24px;height:240px;
+    border-radius:5px 0 0 5px;
+    background:linear-gradient(90deg,#3a228a,#5535b8 40%,#4a2fa0);
+    z-index:10;display:flex;flex-direction:column;
+    align-items:center;justify-content:space-evenly;padding:10px 0;
+  }
+  .ring{width:14px;height:14px;border-radius:50%;border:2.5px solid #b89030}
+  .sd{width:5px;height:5px;border-radius:50%;background:#d4a843}
+
+  .nb-book {
+    position:absolute;left:24px;top:0;width:356px;height:240px;
+    perspective:1200px;transform-style:preserve-3d;
+  }
+  .nb-edge{position:absolute;inset:0;border-radius:2px 6px 6px 2px;border:0.5px solid #ccc}
+  .nb-edge:nth-child(1){background:#f0ebff;transform:translateX(4px)}
+  .nb-edge:nth-child(2){background:#f5f1ff;transform:translateX(2px)}
+  .nb-edge:nth-child(3){background:#faf8ff}
+
+  .nb-inner {
+    position:absolute;inset:0;border-radius:2px 6px 6px 2px;
+    overflow:hidden;background:#fffffe;z-index:2;
+  }
+
+  /* Kuromi watermark on each page */
+  .nb-inner::before {
+    content:'';
+    position:absolute;inset:0;
+    background-image: url('https://upload.wikimedia.org/wikipedia/en/8/8e/Kuromi.png');
+    background-size: 100px;
+    background-repeat: no-repeat;
+    background-position: center 60%;
+    opacity: 0.07;
+    pointer-events:none;
+    z-index:1;
+  }
+
+  .holes {
+    position:absolute;left:0;top:0;bottom:0;width:20px;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:space-evenly;
+    padding:18px 0;pointer-events:none;z-index:3;
+  }
+  .hole{width:10px;height:10px;border-radius:50%;background:#f3f0fa;border:0.5px solid #d0c8e8}
+
+  .ruled-bg {
+    position:absolute;left:0;right:0;top:30px;bottom:0;
+    background-image:repeating-linear-gradient(to bottom,transparent 0px,transparent 27px,#c5d8f5 27px,#c5d8f5 28px);
+    pointer-events:none;z-index:2;
+  }
+  .margin-line{position:absolute;left:30px;top:0;bottom:0;width:1.5px;background:#f4aaaa;pointer-events:none;z-index:2}
+
+  .page-top {
+    position:absolute;top:0;left:0;right:0;height:30px;
+    border-bottom:2px solid #c5d8f5;
+    display:flex;align-items:center;padding:0 10px 0 38px;pointer-events:none;z-index:3;
+  }
+  .page-top-label{font-size:12px;color:#9b7ee6;letter-spacing:0.04em}
+
+  .page-content {
+    position:absolute;left:22px;right:6px;top:30px;bottom:18px;
+    display:flex;flex-direction:column;pointer-events:none;z-index:3;
+  }
+  .page-line {
+    flex:1;display:flex;align-items:center;justify-content:center;
+    font-size:13.5px;color:#2c1f5e;text-align:center;padding:0 4px;
+  }
+  .page-content-center {
+    position:absolute;left:22px;right:6px;top:30px;bottom:18px;
+    display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3;
+  }
+  .center-text{font-size:22px;font-weight:700;color:#2c1f5e;text-align:center;line-height:1.3}
+
+  .pg-indicator {
+    position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+    font-size:11px;color:#9b7ee6;pointer-events:none;white-space:nowrap;z-index:3;
+  }
+
+  /* Flip */
+  .page-flip-wrap{position:absolute;inset:0;z-index:4;transform-style:preserve-3d;perspective:1200px;pointer-events:none}
+  .flip-leaf {
+    position:absolute;inset:0;
+    transform-origin:left center;transform-style:preserve-3d;
+    border-radius:2px 6px 6px 2px;
+    transition:transform 0.75s cubic-bezier(0.645,0.045,0.355,1.000);
+    pointer-events:none;
+  }
+  .flip-front,.flip-back {
+    position:absolute;inset:0;border-radius:2px 6px 6px 2px;
+    backface-visibility:hidden;overflow:hidden;
+  }
+  .flip-front{background:#fffffe}
+  .flip-back{background:#faf8ff;transform:rotateY(180deg)}
+  .flip-front::after {
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(to right,rgba(0,0,0,0.12) 0%,transparent 40%);
+    opacity:0;transition:opacity 0.7s ease;pointer-events:none;border-radius:inherit;
+  }
+  .flip-leaf.flipping .flip-front::after{opacity:1}
+
+  /* Cover with Kuromi image */
+  .nb-cover-panel {
+    position:absolute;inset:0;
+    transform-origin:left center;transform-style:preserve-3d;
+    transition:transform 0.75s cubic-bezier(.4,0,.2,1);
+    z-index:9;cursor:pointer;
+  }
+  .nb-cover-panel.open{transform:rotateY(-170deg);pointer-events:none}
+
+  .nb-cover-front {
+    position:absolute;inset:0;border-radius:2px 6px 6px 2px;
+    background:linear-gradient(140deg,#a855f7,#7c3aed 45%,#4c1d95);
+    backface-visibility:hidden;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:flex-end;
+    overflow:hidden;gap:0;
+  }
+  .nb-cover-front::before {
+    content:'';position:absolute;inset:10px;
+    border:1px solid rgba(255,255,255,0.2);border-radius:4px;z-index:1;
+  }
+
+  /* Kuromi image fills most of the cover */
+  .cover-kuromi {
+    position:absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    height: 88%;
+    width: auto;
+    object-fit: contain;
+    z-index: 2;
+    filter: drop-shadow(0 4px 16px rgba(0,0,0,0.4));
+  }
+
+  /* Title bar at top of cover */
+  .cover-top {
+    position: absolute; top: 0; left: 0; right: 0;
+    padding: 10px 12px 6px;
+    z-index: 3;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: linear-gradient(to bottom, rgba(76,29,149,0.85) 0%, transparent 100%);
+  }
+  .c-title { font-size:22px;font-weight:700;color:#fff;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,0.4); }
+  .c-sub   { font-size:11px;color:rgba(255,255,255,0.65);letter-spacing:0.07em; }
+
+  .nb-cover-back {
+    position:absolute;inset:0;border-radius:2px 6px 6px 2px;
+    background:linear-gradient(160deg,#e8e0ff,#d4c8f8);
+    backface-visibility:hidden;transform:rotateY(180deg);
+  }
+
+  .click-zone{position:absolute;top:0;bottom:0;width:50%;z-index:10;background:transparent;cursor:pointer;display:none}
+  .click-zone.left{left:0}.click-zone.right{right:0}
+  .click-zone.active{display:block}
+
+  .close-btn {
+    position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:50%;
+    background:rgba(107,72,200,0.15);border:0.5px solid rgba(107,72,200,0.3);
+    color:#7c5cd6;cursor:pointer;font-size:13px;font-weight:700;
+    display:none;align-items:center;justify-content:center;z-index:11;line-height:1;
+  }
+  .close-btn.active{display:flex}
+  .close-btn:hover{background:rgba(107,72,200,0.3)}
+</style>
+</head>
+<body>
+
+<div class="mac-overlay" id="macOverlay">
+  <div class="mac-dialog" id="macDialog">
+    <div class="mac-titlebar">
+      <div class="mac-dot red"></div>
+      <div class="mac-dot yellow"></div>
+      <div class="mac-dot green"></div>
+    </div>
+    <div class="mac-body">
+      <div class="mac-icon-wrap" style="position:relative">
+        <img src="https://upload.wikimedia.org/wikipedia/en/8/8e/Kuromi.png" alt="Kuromi" onerror="this.style.display='none';this.parentNode.style.background='linear-gradient(145deg,#a855f7,#7c3aed)'" />
+        <div class="mac-badge" id="errorCount">!</div>
+      </div>
+      <div class="mac-title">Challey.app needs your response</div>
+      <div class="mac-question">love moko?</div>
+      <div class="mac-sub" id="subText">Please confirm to continue.</div>
+      <div class="mac-buttons">
+        <button class="mac-btn no"   onclick="handleNo()">No</button>
+        <button class="mac-btn yes" onclick="handleYes()">Yes</button>
+      </div>
+    </div>
+    <div class="mac-error-bar" id="errorBar">
+      <div class="mac-error-dot"></div>
+      <span id="errorMsg">Wrong answer. Try again.</span>
+    </div>
+  </div>
+</div>
+
+<div class="nb-wrap" id="nbWrap">
+  <div class="nb-spine">
+    <div class="ring"></div><div class="sd"></div>
+    <div class="ring"></div><div class="sd"></div>
+    <div class="ring"></div><div class="sd"></div>
+    <div class="ring"></div>
+  </div>
+  <div class="nb-book">
+    <div class="nb-edge"></div><div class="nb-edge"></div><div class="nb-edge"></div>
+    <div class="nb-inner">
+      <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+      <div class="ruled-bg"></div><div class="margin-line"></div>
+      <div class="page-top"><span class="page-top-label" id="pageLabel">Page 1</span></div>
+      <div id="baseContent"></div>
+      <span class="pg-indicator" id="pgIndicator">1 / 5</span>
+    </div>
+    <div class="page-flip-wrap">
+      <div class="flip-leaf" id="flipLeaf">
+        <div class="flip-front">
+          <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+          <div class="ruled-bg"></div><div class="margin-line"></div>
+          <div class="page-top"><span class="page-top-label" id="flipFrontLabel"></span></div>
+          <div id="flipFrontContent"></div>
+        </div>
+        <div class="flip-back">
+          <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+          <div class="ruled-bg"></div><div class="margin-line"></div>
+          <div class="page-top"><span class="page-top-label" id="flipBackLabel"></span></div>
+          <div id="flipBackContent"></div>
+        </div>
+      </div>
+    </div>
+    <div class="nb-cover-panel" id="coverPanel" onclick="openNB()">
+      <div class="nb-cover-front">
+        <div class="cover-top">
+          <div class="c-title">To Challey</div>
+        </div>
+        <img class="cover-kuromi"
+          src="https://upload.wikimedia.org/wikipedia/en/8/8e/Kuromi.png"
+          alt="Kuromi"
+          onerror="this.style.display='none'" />
+      </div>
+      <div class="nb-cover-back"></div>
+    </div>
+    <div class="click-zone left"  id="zoneLeft"  onclick="changePage(-1)"></div>
+    <div class="click-zone right" id="zoneRight" onclick="changePage(1)"></div>
+    <button class="close-btn" id="closeBtn" onclick="closeNB()">✕</button>
+  </div>
+</div>
+
+<script>
+let noCount = 0;
+const errorMsgs = [
+  "That's not the right answer. Try again.",
+  "Seriously? Try again.",
+  "Come on... you know the answer.",
+  "Wrong. The only correct answer is Yes.",
+  "Stop it. Just say Yes.",
+  "This dialog will loop forever. Just. Say. Yes.",
+  "I'm not going anywhere. Yes is the only way out.",
+];
+
+function handleNo() {
+  noCount++;
+  const dialog   = document.getElementById('macDialog');
+  const errorBar = document.getElementById('errorBar');
+  const errorMsg = document.getElementById('errorMsg');
+  const badge    = document.getElementById('errorCount');
+  const sub      = document.getElementById('subText');
+  errorBar.classList.add('show');
+  errorMsg.textContent = errorMsgs[Math.min(noCount-1, errorMsgs.length-1)];
+  badge.textContent = noCount;
+  if (noCount >= 3) sub.textContent = 'This app requires a "Yes" to proceed. No exceptions.';
+  dialog.classList.remove('shake');
+  void dialog.offsetWidth;
+  dialog.classList.add('shake');
+}
+
+function handleYes() {
+  const overlay = document.getElementById('macOverlay');
+  overlay.style.transition = 'opacity 0.3s ease';
+  overlay.style.opacity = '0';
+  setTimeout(() => {
+    overlay.style.display = 'none';
+    document.getElementById('nbWrap').style.display = 'block';
+  }, 300);
+}
+
+const TOTAL = 5;
+const PAGES = [
+  { type:'lines', lines:[
+    "Hi babyy sorry sobrang busy ko po today",
+    "huhu di me makapag reply gaano at wala",
+    "bebetime baby tas kanina nasungitan pa",
+    "ikaw kasi ihh baby e, nagtampo ako sa",
+    "sinabe mong gho-ghost moko tapos parang",
+    "kala mo hindi nagsama ng isang araw"
+  ]},
+  { type:'center', text:"love kita always baby ko" },
+  { type:'center', text:"i miss you so much baby" },
+  { type:'center', text:"oh last page na yan naantay mo" },
+  { type:'lines', lines:[
+    "Joke i really do love you so much babe",
+    "ang daming nagbago mula nung nakilala",
+    "kita like na stress ako ganon charizz.",
+    "Thankyou for always putting smile on my",
+    "face and making me always special babe.",
+    "Thank you for being there 24/7 my fave",
+    "partner, girl, bestie, babe — partner in",
+    "crime ko. Thank you so much for love!!"
+  ]}
+];
+
+let cur=1, isOpen=false, animating=false;
+
+function buildDOM(idx) {
+  const page = PAGES[idx]; if(!page) return document.createDocumentFragment();
+  const frag = document.createDocumentFragment();
+  if (page.type==='center') {
+    const w=document.createElement('div'); w.className='page-content-center';
+    const s=document.createElement('div'); s.className='center-text'; s.textContent=page.text;
+    w.appendChild(s); frag.appendChild(w);
+  } else {
+    const w=document.createElement('div'); w.className='page-content';
+    page.lines.forEach(t=>{ const l=document.createElement('div'); l.className='page-line'; l.textContent=t; w.appendChild(l); });
+    frag.appendChild(w);
+  }
+  return frag;
+}
+
+function setPage(container, labelEl, idx) {
+  container.innerHTML=''; container.appendChild(buildDOM(idx));
+  if(labelEl) labelEl.textContent='Page '+(idx+1);
+}
+
+function renderBase(p) {
+  setPage(document.getElementById('baseContent'),null,p-1);
+  document.getElementById('pageLabel').textContent='Page '+p;
+  document.getElementById('pgIndicator').textContent=p+' / '+TOTAL;
+}
+
+function setZones(on) {
+  ['zoneLeft','zoneRight','closeBtn'].forEach(id=>document.getElementById(id).classList.toggle('active',on));
+}
+
+function openNB() {
+  if(isOpen) return; isOpen=true; cur=1; renderBase(1);
+  const leaf=document.getElementById('flipLeaf');
+  leaf.style.transition='none'; leaf.style.transform='rotateY(0deg)';
+  setPage(document.getElementById('flipFrontContent'),document.getElementById('flipFrontLabel'),0);
+  document.getElementById('coverPanel').classList.add('open');
+  setTimeout(()=>setZones(true),750);
+}
+
+function closeNB() {
+  if(!isOpen) return; isOpen=false; setZones(false);
+  document.getElementById('coverPanel').classList.remove('open');
+  document.getElementById('coverPanel').style.pointerEvents='';
+}
+
+function changePage(dir) {
+  if(animating||!isOpen) return;
+  const next=cur+dir; if(next<1||next>TOTAL) return;
+  animating=true; setZones(false);
+  const leaf=document.getElementById('flipLeaf');
+  const fc=document.getElementById('flipFrontContent'), fl=document.getElementById('flipFrontLabel');
+  const bc=document.getElementById('flipBackContent'),  bl=document.getElementById('flipBackLabel');
+  if(dir===1){
+    setPage(fc,fl,cur-1); setPage(bc,bl,next-1);
+    leaf.style.transition='none'; leaf.style.transform='rotateY(0deg)'; leaf.classList.remove('flipping');
+    renderBase(next);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      leaf.style.transition='transform 0.75s cubic-bezier(0.645,0.045,0.355,1.000)';
+      leaf.classList.add('flipping'); leaf.style.transform='rotateY(-180deg)';
+    }));
+    setTimeout(()=>{ cur=next; leaf.style.transition='none'; leaf.style.transform='rotateY(0deg)'; leaf.classList.remove('flipping'); setPage(fc,fl,cur-1); animating=false; setZones(true); },780);
+  } else {
+    setPage(bc,bl,cur-1); setPage(fc,fl,next-1); renderBase(next);
+    leaf.style.transition='none'; leaf.style.transform='rotateY(-180deg)'; leaf.classList.remove('flipping');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      leaf.style.transition='transform 0.75s cubic-bezier(0.645,0.045,0.355,1.000)';
+      leaf.classList.add('flipping'); leaf.style.transform='rotateY(0deg)';
+    }));
+    setTimeout(()=>{ cur=next; leaf.classList.remove('flipping'); animating=false; setZones(true); },780);
+  }
+}
+</script>
+</body>
+</html>
